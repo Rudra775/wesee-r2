@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Draft {
+  id        Int      @id
+  title     String
+  body      String
+  type      String
+  status    String
+  author    String
+  tags      String
+  version   Int
+
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@index([status])
+  @@index([type])
+  @@index([updatedAt])
+}
+
+// model Draft {
+//   id        Int      @id
+//   title     String
+//   body      String
+//   type      String
+//   status    String
+//   author    String
+//   tags      Json
+//   version   Int
+
+//   createdAt DateTime
+//   updatedAt DateTime
+
+//   @@index([status])
+//   @@index([type])
+//   @@index([updatedAt])
+// }
+
+// model Draft {
+//   id        Int      @id
+//   title     String
+//   body      String
+//   type      String
+//   status    String
+//   author    String
+//   tags      String
+//   version   Int
+
+//   createdAt DateTime
+//   updatedAt DateTime
+
+//   @@index([status])
+//   @@index([type])
+//   @@index([updatedAt])
+// }
