@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Collaborative Draft Manager — WeSee Round 2
+
+A shared, high-performance content draft manager built with Next.js 16, Prisma 7, and PostgreSQL (Neon). Implements optimistic concurrency control (OCC) to protect against concurrent edits (no lost updates), stable pagination, search, and optimistic UI updates with rollback.
+
+For in-depth architecture notes, concurrency sequence diagrams, database modeling trade-offs, and how we solved pagination anomalies, see the [DESIGN.md](DESIGN.md) file.
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+* Node.js (v18 or higher recommended)
+* A PostgreSQL database instance (Neon connection URL)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Installation & Local Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Clone the repository** and navigate into it:
+   ```bash
+   cd assessment-app
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Configure the environment**:
+   Create a `.env` file in the root of the project and add your database connection string:
+   ```env
+   DATABASE_URL="postgresql://neondb_owner:..."
+   ```
 
-## Learn More
+4. **Initialize database schema & seed data (optional)**:
+   *Note: If you are using the pre-deployed Neon database instance, the schema is already migrated and seeded with ~1,200 records.*
+   
+   If setting up a fresh database, run:
+   ```bash
+   npx prisma migrate deploy   # Apply migrations
+   npx prisma db seed          # Populate the database from seed_drafts.json
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+5. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+6. Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Features Built
+* **Concurrent-Edit Safety:** Conditional DB update using a `version` field. Stale edits are rejected with a 409 status code.
+* **Optimistic UI:** Local UI state updates instantly on save; rolls back smoothly if the request fails or conflicts.
+* **Pagination Stability:** Uses a compound sort `(updatedAt DESC, id ASC)` to prevent duplicate or skipped items across pages.
+* **Search & Filters:** Real-time debounced title/body search, tag filters, type, and status selectors.
+* **Performance Enhancements:** `AbortController` request cancellation to prevent search races, `useTransition` for non-blocking UI interactions, and prefetching.
+* **Developer Tooling:** Built-in console logger middleware to inspect endpoint execution latency (`X-Response-Time`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
