@@ -22,5 +22,20 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+/* == Toast slide-in animation == */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-slide-in {
+  animation: slide-in 0.2s ease-out both;
+}
+
+/* == Smooth scroll == */
+html { scroll-behavior: smooth; }
+
+/* == Better focus ring (keyboard only) == */
+:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
